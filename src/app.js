@@ -1,5 +1,7 @@
-import express from 'express';
 import dotenv from 'dotenv';
+dotenv.config();
+
+import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import logger from './config/logger.js';
@@ -10,7 +12,6 @@ import saleRoutes from './routes/sale.js';
 import reportRoutes from './routes/report.js';
 import errorHandler from './middleware/errorHandler.js';
 
-dotenv.config();
 const app = express();
 
 // Middleware
