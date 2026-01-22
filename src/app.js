@@ -1,17 +1,33 @@
 import express from 'express';
-import { sequelize } from './models/index.js';
 import dotenv from 'dotenv';
+import cors from 'cors';
+import morgan from 'morgan';
+import { sequelize } from './models/index.js';
+import authRoutes from './routes/auth.js';
+import productRoutes from './routes/product.js';
+import saleRoutes from './routes/sale.js';
+import reportRoutes from './routes/report.js';
+import errorHandler from './middleware/errorHandler.js';
 
 dotenv.config();
 const app = express();
+
+// Middleware
+app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan('dev'));
 
-sequelize.authenticate()
-  .then(() => console.log('✅ Database connected'))
-  .catch(err => console.error('❌ DB Error:', err));
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/sales', saleRoutes);
+app.use('/api/reports', reportRoutes);
 
-app.get('/', (req, res) => res.send('UMKM Backend API running'));
+// Error handler
+app.use(errorHandler);
 
-app.listen(process.env.PORT || 4000, () =>
-  console.log(`Server running on port ${process.env.PORT || 3000}`)
-);
+const PORT = process.env.PORT || 3000;
+sequelize.sync().then(() => {
+  app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`));
+});
