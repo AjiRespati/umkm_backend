@@ -2,6 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import morgan from 'morgan';
+import logger from './config/logger.js';
 import { sequelize } from './models/index.js';
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/product.js';
@@ -16,7 +17,15 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(morgan('dev'));
+
+// Morgan stream → Winston
+app.use(
+  morgan(':method :url :status :res[content-length] - :response-time ms', {
+    stream: {
+      write: (message) => logger.info(message.trim()),
+    },
+  })
+);
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -24,10 +33,21 @@ app.use('/api/products', productRoutes);
 app.use('/api/sales', saleRoutes);
 app.use('/api/reports', reportRoutes);
 
-// Error handler
-app.use(errorHandler);
+// Health check route
+app.get('/', (req, res) => res.send('🧙‍♂️ UMKM Backend running smoothly'));
 
-const PORT = process.env.PORT || 3000;
-sequelize.sync().then(() => {
-  app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`));
+// Error handler
+app.use((err, req, res, next) => {
+  logger.error(`${err.message} - ${req.method} ${req.originalUrl}`);
+  return errorHandler(err, req, res, next);
 });
+
+// Start server
+const PORT = process.env.PORT || 3000;
+sequelize
+  .authenticate()
+  .then(() => {
+    logger.info('✅ Database connected');
+    app.listen(PORT, () => logger.info(`🧠 Server running on port ${PORT}`));
+  })
+  .catch((err) => logger.error(`❌ DB Connection Error: ${err.message}`));
