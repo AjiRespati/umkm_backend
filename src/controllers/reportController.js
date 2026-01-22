@@ -1,5 +1,5 @@
 import { Sale, Report } from '../models/index.js';
-import ExcelJS from 'exceljs';
+import { generateExcelReport } from '../utils/excelExport.js';
 import { Op } from 'sequelize';
 
 export const generateReport = async (req, res) => {
@@ -20,7 +20,7 @@ export const generateReport = async (req, res) => {
       where: { date: { [Op.between]: [start, end] } },
     });
 
-    const totalRevenue = sales.reduce((acc, sale) => acc + sale.total, 0);
+    const totalRevenue = sales.reduce((acc, s) => acc + s.total, 0);
     const report = await Report.create({
       report_type: type,
       start_date: start,
@@ -28,21 +28,20 @@ export const generateReport = async (req, res) => {
       total_revenue: totalRevenue,
     });
 
-    // Export XLS
-    const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Report');
-    sheet.addRow(['ID', 'Product ID', 'Qty', 'Total', 'Date']);
-    sales.forEach(sale =>
-      sheet.addRow([sale.id, sale.product_id, sale.qty, sale.total, sale.date])
-    );
-    sheet.addRow([]);
-    sheet.addRow(['Total Revenue', totalRevenue]);
+    const { filePath, filename } = await generateExcelReport(sales, {
+      type,
+      start: start.toLocaleDateString(),
+      end: end.toLocaleDateString()
+    });
 
-    const filePath = `./uploads/report-${Date.now()}.xlsx`;
-    await workbook.xlsx.writeFile(filePath);
-
-    res.json({ message: 'Report generated', report, file: filePath });
+    res.json({
+      message: 'Report generated successfully',
+      totalRevenue,
+      report,
+      file: `/api/files/reports/${filename}`
+    });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 };
