@@ -8,10 +8,15 @@ dotenv.config();
 //   logging: false,
 // });
 
-const sequelize = new Sequelize("umkm", "ajirespati", null, {
-  host: "localhost",
+const sequelize = new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.DB_PASS | null, {
+  host: process.env.DB_HOST,
   dialect: "postgres",
-  port: 5432,
+  timezone: '+00:00', // 🧭 Force UTC for all timestamps
+  dialectOptions: {
+    useUTC: true, // for reading from database
+    dateStrings: false,
+  },
+  port: process.env.DB_PORT,
   logging: false,
 });
 

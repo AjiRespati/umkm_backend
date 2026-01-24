@@ -12,6 +12,7 @@ import saleRoutes from './routes/sale.js';
 import reportRoutes from './routes/report.js';
 import errorHandler from './middleware/errorHandler.js';
 import dashboardRoutes from './routes/dashboard.js';
+import path from 'path';
 
 const app = express();
 
@@ -19,6 +20,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // Morgan stream → Winston
 app.use(
