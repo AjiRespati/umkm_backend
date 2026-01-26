@@ -12,6 +12,7 @@ import saleRoutes from './routes/sale.js';
 import reportRoutes from './routes/report.js';
 import errorHandler from './middleware/errorHandler.js';
 import dashboardRoutes from './routes/dashboard.js';
+import exportRoutes from './routes/export.js';
 import path from 'path';
 
 const app = express();
@@ -37,6 +38,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/sales', saleRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/export', exportRoutes);
 
 // Health check route
 app.get('/', (req, res) => res.send('🧙‍♂️ UMKM Backend running smoothly'));
